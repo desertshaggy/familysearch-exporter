@@ -1,9 +1,9 @@
 name: Publish binaries and v1.0.0 release
-on:
+          on:
   workflow_dispatch:
-permissions:
+          permissions:
   contents: write
-jobs:
+          jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
@@ -39,14 +39,15 @@ jobs:
         run: |
           set -euo pipefail
           cat > /tmp/rel/notes.md <<'EOF'
-First public release of the FamilySearch Exporter Chrome extension.
+          First public release of the FamilySearch Exporter Chrome extension.
 
-- Export up to 12 generations of ancestors plus attached sources from your signed-in FamilySearch session (no API key needed)
-- Includes vitals, marriages, citations, source URLs, notes, and flagged research gaps
-- Three export formats: Structured JSON, Markdown research dossier, and GEDCOM 5.5.1
+          - Export up to 12 generations of ancestors plus attached sources from your signed-in FamilySearch session (no API key needed)
+          - Includes vitals, marriages, citations, source URLs, notes, and flagged research gaps
+          - Three export formats: Structured JSON, Markdown research dossier, and GEDCOM 5.5.1
 
-**Install:** download `familysearch-exporter-extension.zip`, unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select the `familysearch-exporter` folder.
+          **Install:** download `familysearch-exporter-extension.zip`, unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select the `familysearch-exporter` folder.
           EOF
+          sed -i 's/^          //' /tmp/rel/notes.md
           gh release create v1.0.0 /tmp/rel/familysearch-exporter-extension.zip \
             --repo "$GITHUB_REPOSITORY" \
             --target "$(git rev-parse HEAD)" \
