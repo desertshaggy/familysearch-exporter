@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "FamilySearch Ancestry Exporter",
+  "version": "1.0.0",
+  "description": "Download configurable generations of FamilySearch ancestors and attached sources for Ancestry Researcher.",
+  "action": {
+    "default_title": "FamilySearch Ancestry Exporter",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.familysearch.org/*",
+        "https://familysearch.org/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "cookies",
+    "storage",
+    "downloads",
+    "scripting",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://www.familysearch.org/*",
+    "https://familysearch.org/*"
+  ]
+}

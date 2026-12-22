@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FamilySearch Ancestry Exporter</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <p class="eyebrow">Ancestry Researcher</p>
+      <h1>FamilySearch Exporter</h1>
+      <p class="lede">Download ancestors and attached sources from your signed-in FamilySearch session.</p>
+    </header>
+
+    <section id="sessionBanner" class="banner hidden" role="status"></section>
+
+    <form id="exportForm" class="card">
+      <label class="field">
+        <span>Starting Person ID</span>
+        <div class="pid-row">
+          <input
+            id="pidInput"
+            name="pid"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="XXXX-XXX"
+          />
+          <button type="button" id="detectBtn" class="ghost">Detect</button>
+        </div>
+        <small id="pidHint">Open a FamilySearch person page, or paste a PID.</small>
+      </label>
+
+      <label class="field">
+        <span>Ancestor generations <strong id="genValue">6</strong></span>
+        <input id="generations" type="range" min="1" max="12" value="6" />
+        <small>Includes the starting person plus this many generations of ancestors.</small>
+      </label>
+
+      <fieldset class="toggles">
+        <label class="toggle">
+          <input id="directOnly" type="checkbox" checked />
+          <span>
+            <strong>Direct ancestors only</strong>
+            <small>Turn off to also include spouses and children.</small>
+          </span>
+        </label>
+        <label class="toggle">
+          <input id="includeMemories" type="checkbox" checked />
+          <span>
+            <strong>Include memories metadata</strong>
+            <small>Titles, descriptions, and FamilySearch URLs. Files are not downloaded.</small>
+          </span>
+        </label>
+      </fieldset>
+
+      <button type="submit" id="startBtn" class="primary">Start export</button>
+    </form>
+
+    <section id="progressCard" class="card hidden">
+      <div class="progress-head">
+        <h2>Progress</h2>
+        <span id="statusPill" class="pill">Idle</span>
+      </div>
+      <p id="progressMessage" class="muted">Waiting to start.</p>
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <dl class="stats">
+        <div><dt>Generation</dt><dd id="statGeneration">0</dd></div>
+        <div><dt>People</dt><dd id="statPeople">0</dd></div>
+        <div><dt>Sources</dt><dd id="statSources">0</dd></div>
+        <div><dt>Errors / retries</dt><dd id="statErrors">0 / 0</dd></div>
+      </dl>
+      <div class="btn-row">
+        <button type="button" id="pauseBtn" class="ghost">Pause</button>
+        <button type="button" id="resumeBtn" class="ghost hidden">Resume</button>
+        <button type="button" id="cancelBtn" class="danger">Cancel</button>
+      </div>
+    </section>
+
+    <section id="exportCard" class="card hidden">
+      <h2>Export</h2>
+      <p id="exportSummary" class="muted"></p>
+      <div class="export-grid">
+        <button type="button" id="exportJson" class="primary">Structured JSON</button>
+        <button type="button" id="exportMd" class="ghost">Markdown dossier</button>
+        <button type="button" id="exportGed" class="ghost">GEDCOM 5.5.1</button>
+      </div>
+    </section>
+
+    <footer>
+      <p>Uses your active familysearch.org session. No developer API key is required.</p>
+      <a
+        class="built-by"
+        href="https://grok.com/refer/bot?code=WHAAXDP3T73M"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Built by Grok Bot</a>
+    </footer>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
