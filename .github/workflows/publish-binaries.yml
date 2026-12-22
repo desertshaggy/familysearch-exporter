@@ -1,9 +1,9 @@
 name: Publish binaries and v1.0.0 release
-          on:
+on:
   workflow_dispatch:
-          permissions:
+permissions:
   contents: write
-          jobs:
+jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
@@ -20,8 +20,7 @@ name: Publish binaries and v1.0.0 release
           base64 -d .publish/dropdown-setup.png.b64 > docs/dropdown-setup.png
           base64 -d .publish/dropdown-export.png.b64 > docs/dropdown-export.png
           base64 -d .publish/familysearch-exporter-extension.zip.b64 > /tmp/rel/familysearch-exporter-extension.zip
-          cd icons && sha256sum icon16.png icon48.png icon128.png && cd ..
-          sha256sum docs/*.png /tmp/rel/familysearch-exporter-extension.zip
+          sha256sum icons/*.png docs/*.png /tmp/rel/familysearch-exporter-extension.zip
           file icons/*.png docs/*.png
       - name: Commit binaries and remove staging files
         run: |
@@ -45,7 +44,7 @@ name: Publish binaries and v1.0.0 release
           - Includes vitals, marriages, citations, source URLs, notes, and flagged research gaps
           - Three export formats: Structured JSON, Markdown research dossier, and GEDCOM 5.5.1
 
-          **Install:** download `familysearch-exporter-extension.zip`, unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select the `familysearch-exporter` folder.
+          Install: download familysearch-exporter-extension.zip, unzip it, open chrome://extensions, turn on Developer mode, click Load unpacked, and select the familysearch-exporter folder.
           EOF
           sed -i 's/^          //' /tmp/rel/notes.md
           gh release create v1.0.0 /tmp/rel/familysearch-exporter-extension.zip \
