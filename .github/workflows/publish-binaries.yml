@@ -1,0 +1,54 @@
+name: Publish binaries and v1.0.0 release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Restore binary files
+        run: |
+          set -euo pipefail
+          mkdir -p icons docs /tmp/rel
+          base64 -d .publish/icon16.png.b64 > icons/icon16.png
+          base64 -d .publish/icon48.png.b64 > icons/icon48.png
+          base64 -d .publish/icon128.png.b64 > icons/icon128.png
+          base64 -d .publish/dropdown-setup.png.b64 > docs/dropdown-setup.png
+          base64 -d .publish/dropdown-export.png.b64 > docs/dropdown-export.png
+          base64 -d .publish/familysearch-exporter-extension.zip.b64 > /tmp/rel/familysearch-exporter-extension.zip
+          cd icons && sha256sum icon16.png icon48.png icon128.png && cd ..
+          sha256sum docs/*.png /tmp/rel/familysearch-exporter-extension.zip
+          file icons/*.png docs/*.png
+      - name: Commit binaries and remove staging files
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r -q .publish
+          git rm -q .github/workflows/publish-binaries.yml
+          git add icons docs
+          git commit -m "Add extension icons and dropdown screenshots"
+          git push origin HEAD:main
+      - name: Create v1.0.0 release with ZIP asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > /tmp/rel/notes.md <<'EOF'
+First public release of the FamilySearch Exporter Chrome extension.
+
+- Export up to 12 generations of ancestors plus attached sources from your signed-in FamilySearch session (no API key needed)
+- Includes vitals, marriages, citations, source URLs, notes, and flagged research gaps
+- Three export formats: Structured JSON, Markdown research dossier, and GEDCOM 5.5.1
+
+**Install:** download `familysearch-exporter-extension.zip`, unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select the `familysearch-exporter` folder.
+          EOF
+          gh release create v1.0.0 /tmp/rel/familysearch-exporter-extension.zip \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$(git rev-parse HEAD)" \
+            --title "FamilySearch Exporter v1.0.0" \
+            --notes-file /tmp/rel/notes.md
